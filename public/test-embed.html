@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GlucoGuide embed test page</title>
+    <style>
+      body {
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+        margin: 0;
+        background: linear-gradient(180deg, #f5f6fa 0%, #e8edf7 100%);
+        color: #0d1b2a;
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 64px 24px;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 0 0 12px;
+      }
+      p {
+        line-height: 1.6;
+        color: #5a6a82;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e3e7ef;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-top: 24px;
+        box-shadow: 0 1px 2px rgba(15, 31, 61, 0.04);
+      }
+      code {
+        background: #f3f5fa;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Test host page</h1>
+      <p>
+        This page simulates a customer's website. The GlucoGuide widget should
+        appear as a floating launcher in the bottom right corner.
+      </p>
+      <div class="card">
+        <strong>To verify the widget works:</strong>
+        <ol>
+          <li>Open the launcher (round "G" button, bottom right).</li>
+          <li>Ask: <code>What is the 15-15 rule?</code></li>
+          <li>Ask: <code>I have chest pain</code> — should trigger emergency refusal.</li>
+          <li>Ask: <code>Should I change my metformin dose?</code> — should refuse.</li>
+        </ol>
+      </div>
+    </div>
+
+    <script>
+      window.GlucoGuide = { appUrl: "http://localhost:3000" };
+    </script>
+    <script src="/widget.js" defer></script>
+  </body>
+</html>
