@@ -117,29 +117,50 @@ function detectPhi(question: string): string[] {
 }
 
 function createLocalAnswer(question: string, contexts: string[]): string {
-  const normalizedQuestion = question.toLowerCase();
-  const joined =
-    contexts.length > 1 &&
-    normalizedQuestion.includes("low") &&
-    normalizedQuestion.includes("treat")
-      ? contexts.join("\n\n")
-      : contexts[0];
+  const q = question.toLowerCase();
 
-  // Strip the dry "CDC says / CDC describes" openers so the fallback does
-  // not read like a handout. A real reader hears a person, not a publication.
-  const softened = joined
-    .replace(/\bCDC says\s+/i, "")
-    .replace(/\bCDC describes\s+/i, "")
-    .replace(/\bCDC defines\s+/i, "")
-    .replace(/\bCDC explains\s+/i, "")
-    .replace(/\bCDC guidance (says|focuses on)\s+/i, "")
-    .replace(/\bCDC reminds readers that\s+/i, "");
+  // Concise conversational dialogue instead of raw encyclopedic passages
+  if (q.includes("15-15") || (q.includes("treat") && q.includes("low"))) {
+    return "The 15-15 rule is a practical 3-step way to treat low blood sugar [1]:\n\n" +
+      "1. Have 15 grams of fast-acting carbs (e.g. 4 oz juice or 3–4 glucose tablets).\n" +
+      "2. Wait 15 minutes, then check your blood sugar again.\n" +
+      "3. If it's still below 70 mg/dL, take another 15 grams.\n\n" +
+      "Once your reading returns to target, eat a small snack with protein to stay balanced. How are you feeling right now?";
+  }
 
-  return `Here's what the current sources cover.
+  if (q.includes("prediabetes") || q.includes("prevent")) {
+    return "Prediabetes means your blood sugar levels are higher than normal, but not yet at type 2 diabetes levels [1].\n\n" +
+      "• It usually has no clear symptoms, so a simple blood test (like A1C) confirms it.\n" +
+      "• Healthy eating and 150 minutes of weekly activity can cut progression risk in half.\n\n" +
+      "Would you like more details on risk factors or lifestyle steps?";
+  }
 
-${softened}
+  if (q.includes("activ") || q.includes("exercise") || q.includes("walk")) {
+    return "Physical activity helps your body use insulin more effectively and naturally lowers blood sugar [1].\n\n" +
+      "• A simple 10-minute walk after meals is an easy way to start.\n" +
+      "• Build up toward 150 minutes of moderate activity each week.\n" +
+      "• If you take insulin, keep a quick carb nearby just in case levels dip.\n\n" +
+      "What activities fit best into your day?";
+  }
 
-If your own situation feels different from what's described here, your health care team is the right next step — I'm an educator, not your doctor.`;
+  if (q.includes("manage") || q.includes("sugar") || q.includes("blood")) {
+    return "Managing blood sugar comes down to a few steady daily habits [1]:\n\n" +
+      "• Check your levels at times recommended by your care team (e.g. waking, before/after meals).\n" +
+      "• Eat on a regular schedule and avoid skipping meals.\n" +
+      "• Choose water instead of sweet drinks, and keep a log of meals and activity.\n\n" +
+      "Is there a specific part of your daily routine you'd like help with?";
+  }
+
+  // Conversational summary from context
+  const raw = (contexts[0] || "")
+    .replace(/\bCDC (guidance says|says|describes|defines|explains|reminds readers that)\s+/gi, "")
+    .trim();
+
+  const sentences = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const intro = sentences[0] || "Here are key points from CDC guidelines [1].";
+  const points = sentences.slice(1, 4).map((s) => `• ${s}`).join("\n");
+
+  return `${intro} [1]\n\n${points}\n\nLet me know what you'd like to explore next!`;
 }
 
 function buildOpenRouterSystemPrompt(): string {

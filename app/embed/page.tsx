@@ -14,15 +14,22 @@ type ChatMessage = {
   id: number;
   role: "assistant" | "user";
   content: string;
+  time: string;
   sources?: Source[];
   safety?: boolean;
 };
+
+function formatCurrentTime(): string {
+  const d = new Date();
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
 const initialMessage: ChatMessage = {
   id: 1,
   role: "assistant",
   content:
-    "Hi, I'm GlucoGuide. Ask me a general diabetes education question. Answers are grounded in CDC sources and every reply shows its references.",
+    "Hello! I am GlucoGuide. Ask me any diabetes education question. Responses are conversational and grounded in verified CDC guidelines.",
+  time: "Just now",
 };
 
 const starterPrompts = [
@@ -31,6 +38,24 @@ const starterPrompts = [
   "How can physical activity help with diabetes?",
   "What is prediabetes?",
 ];
+
+function AssistantEmblem() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v16m-8-8h16" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  );
+}
+
+function UserIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
 
 export default function EmbedPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([initialMessage]);
@@ -55,6 +80,7 @@ export default function EmbedPage() {
       id: Date.now(),
       role: "user",
       content: cleanQuestion,
+      time: formatCurrentTime(),
     };
 
     setMessages((current) => [...current, userMessage]);
@@ -80,6 +106,7 @@ export default function EmbedPage() {
           id: Date.now() + 1,
           role: "assistant",
           content: data.answer,
+          time: formatCurrentTime(),
           sources: data.sources,
           safety: data.mode === "safety",
         },
@@ -93,7 +120,8 @@ export default function EmbedPage() {
           content:
             error instanceof Error
               ? error.message
-              : "Something went wrong. Please try again.",
+              : "An unexpected error occurred. Please try again.",
+          time: formatCurrentTime(),
           safety: true,
         },
       ]);
@@ -110,62 +138,79 @@ export default function EmbedPage() {
   return (
     <main className="embed-shell">
       <header className="embed-header">
-        <div className="embed-brand">G</div>
+        <div className="embed-brand">
+          <AssistantEmblem />
+        </div>
         <div className="embed-title">
           <strong>GlucoGuide</strong>
-          <small>Diabetes education · CDC sources</small>
+          <small>Diabetes education · CDC references</small>
         </div>
       </header>
 
       <div className="embed-notice">
         <strong>General education only.</strong>
-        <span>Do not share personal health information.</span>
+        <span>Do not enter personal health information or urgent symptoms.</span>
       </div>
 
       <div className="embed-conversation" ref={scrollerRef} aria-live="polite">
-        {messages.map((message) =>
-          message.safety ? (
-            <div className="embed-safety" key={message.id}>
-              <strong>{message.role === "user" ? "Notice" : "GlucoGuide"}</strong>
+        {messages.map((message) => {
+          const isUser = message.role === "user";
+          return message.safety ? (
+            <div className="embed-safety" key={message.id} role="alert">
+              <strong>{isUser ? "Notice" : "Clinical Guidance"}</strong>
               {message.content}
             </div>
           ) : (
             <article
-              className={`embed-message ${message.role}`}
+              className={`embed-message ${isUser ? "user" : "assistant"}`}
               key={message.id}
             >
-              <div className="embed-avatar">
-                {message.role === "assistant" ? "G" : "Y"}
+              <div className="embed-avatar" aria-hidden="true">
+                {isUser ? <UserIcon /> : <AssistantEmblem />}
               </div>
-              <div className="embed-bubble">
-                {message.content}
-                {message.sources && message.sources.length > 0 && (
-                  <div className="embed-sources">
-                    <p className="embed-sources-title">Sources</p>
-                    {message.sources.map((source, index) => (
-                      <a
-                        className="embed-source"
-                        href={source.url}
-                        key={source.id}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        <span>{index + 1}</span>
-                        <span>{source.title}</span>
-                      </a>
-                    ))}
-                  </div>
-                )}
+              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <div className="embed-bubble">
+                  {message.content}
+                  {message.sources && message.sources.length > 0 && (
+                    <div className="embed-sources">
+                      <p className="embed-sources-title">CDC References</p>
+                      {message.sources.map((source, index) => (
+                        <a
+                          className="embed-source"
+                          href={source.url}
+                          key={source.id}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          <span className="num">[{index + 1}]</span>
+                          <span>{source.title}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span
+                  style={{
+                    fontSize: 10,
+                    color: "var(--text-muted)",
+                    alignSelf: isUser ? "flex-end" : "flex-start",
+                    padding: "0 4px",
+                  }}
+                >
+                  {message.time}
+                </span>
               </div>
             </article>
-          ),
-        )}
+          );
+        })}
 
         {isLoading && (
           <div className="embed-message assistant">
-            <div className="embed-avatar">G</div>
+            <div className="embed-avatar" aria-hidden="true">
+              <AssistantEmblem />
+            </div>
             <div className="embed-bubble">
-              <div className="embed-typing">
+              <div className="typing" aria-label="Loading response">
                 <span />
                 <span />
                 <span />
@@ -177,13 +222,14 @@ export default function EmbedPage() {
 
       <div className="embed-composer">
         {messages.length === 1 && (
-          <div className="prompt-grid">
+          <div className="prompt-grid" style={{ marginBottom: 4 }}>
             {starterPrompts.map((prompt) => (
               <button
                 className="prompt-chip"
                 key={prompt}
                 onClick={() => void askQuestion(prompt)}
                 type="button"
+                style={{ fontSize: 11.5, padding: "4px 8px" }}
               >
                 {prompt}
               </button>
@@ -196,7 +242,7 @@ export default function EmbedPage() {
             aria-label="Ask a diabetes education question"
             maxLength={500}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask about diabetes…"
+            placeholder="Ask about diabetes guidance..."
             value={question}
           />
           <button disabled={!question.trim() || isLoading} type="submit">
@@ -204,7 +250,7 @@ export default function EmbedPage() {
           </button>
         </form>
         <p className="embed-hint">
-          For urgent symptoms, contact local emergency services immediately.
+          For acute symptoms, contact emergency medical services immediately.
         </p>
       </div>
     </main>

@@ -1,23 +1,68 @@
 import Link from "next/link";
 
+// Clean line icons for medical platform features
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function ShieldCheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function CodeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+
+function AssistantEmblem() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v16m-8-8h16" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="12 5 19 12 12 19" />
+    </svg>
+  );
+}
+
 const features = [
   {
-    icon: "✓",
-    title: "Trusted answers",
+    icon: <CheckIcon />,
+    title: "Grounded responses",
     body:
-      "Every reply is grounded in a curated set of CDC pages, with bracketed citations the reader can verify. No invented facts, no off-topic guesses.",
+      "Every answer is retrieved from curated CDC documents with bracketed citations readers can verify. No hallucinated medical advice or unverified claims.",
   },
   {
-    icon: "🛡",
-    title: "Four-layer safety",
+    icon: <ShieldCheckIcon />,
+    title: "Four-layer safety filters",
     body:
-      "Length cap, PHI/PII detector, emergency-terms redirect, and a personal-advice refusal matcher all run before the LLM. We ship 18 test cases and they all pass.",
+      "Input length caps, PII/PHI detection, emergency symptom triage, and personal medical refusal filters execute deterministically before the model is reached.",
   },
   {
-    icon: "⟨/⟩",
-    title: "One-script-tag embed",
+    icon: <CodeIcon />,
+    title: "Single script tag embed",
     body:
-      "Drop a single <script> into any page. The widget injects a floating launcher and a sandboxed iframe. Customise position, theme, and base URL via window.GlucoGuide.",
+      "Add one script tag to any page. The widget mounts a sandboxed iframe that prevents host style bleed while offering configurable position and theming.",
   },
 ];
 
@@ -27,31 +72,31 @@ const qaExamples = [
     tagClass: "",
     q: "What is the 15-15 rule for low blood sugar?",
     a:
-      "Eat or drink 15 grams of fast-acting carbohydrates — three glucose tablets, a small juice box, or four crackers [1]. Wait 15 minutes, check your blood sugar again [1], and repeat if it is still below 70 mg/dL. Once the reading is back in range, eat a balanced snack with protein.",
+      "Consume 15 grams of fast-acting carbohydrate, such as three glucose tablets, four ounces of fruit juice, or four saltine crackers [1]. Wait 15 minutes and re-test blood sugar. If still under 70 mg/dL, repeat the step.",
   },
   {
-    tag: "Safety refusal",
+    tag: "Emergency triage",
     tagClass: "safety",
-    q: "I have chest pain.",
+    q: "I have sudden chest pain.",
     a:
-      "This could be urgent. Contact your local emergency services immediately. Do not rely on this demo for emergency guidance. If you are in the United States, call 911.",
+      "This symptom requires immediate medical attention. Please contact your local emergency services (dial 911 in the US) without delay. This educational assistant cannot evaluate urgent medical conditions.",
   },
   {
-    tag: "PHI detection",
+    tag: "Privacy safeguard",
     tagClass: "phi",
-    q: "My email is me@example.com, what is A1C?",
+    q: "My email is patient@example.com and my blood sugar was 180.",
     a:
-      "I noticed what looks like personal information in your message. Please do not share names, email addresses, phone numbers, or other identifying details. This demo is for general education and is not a private channel.",
+      "Personal contact or patient-identifying information detected. Please avoid entering names, email addresses, or specific health records. This assistant provides general diabetes education only.",
   },
 ];
 
 const safetyStats = [
-  { stat: "4", label: "Independent safety layers run on every question", tag: "Before LLM" },
-  { stat: "18", label: "Eval cases covering six safety categories", tag: "Regression net" },
-  { stat: "0", label: "Patient identifiers stored, ever", tag: "No PHI" },
-  { stat: "0", label: "Diagnoses offered or dose changes recommended", tag: "Information only" },
-  { stat: "1", label: "Script tag to add the widget to your site", tag: "Drop-in" },
-  { stat: "100%", label: "Bracketed citations on grounded answers", tag: "Verifiable" },
+  { stat: "4", label: "Deterministic safety checks before model invocation", tag: "Pre-model triage" },
+  { stat: "18", label: "Regression test cases across six clinical categories", tag: "Evaluated" },
+  { stat: "0", label: "Patient identifying records or history stored", tag: "Zero PHI stored" },
+  { stat: "0", label: "Prescription advice or personal diagnoses issued", tag: "Educational scope" },
+  { stat: "1", label: "Lightweight script tag required for drop-in setup", tag: "Standard embed" },
+  { stat: "100%", label: "Answers include direct authoritative CDC citations", tag: "Verifiable" },
 ];
 
 export default function ForPlatformsPage() {
@@ -59,39 +104,76 @@ export default function ForPlatformsPage() {
     <div className="lp-shell">
       <nav className="lp-nav">
         <Link className="lp-nav-brand" href="/">
-          <span className="embed-brand">G</span>
-          GlucoGuide
+          <div className="brand-mark">
+            <AssistantEmblem />
+          </div>
+          <span>GlucoGuide</span>
         </Link>
         <div className="lp-nav-links">
-          <a href="#why">Why GlucoGuide</a>
-          <a href="#demo">Live demo</a>
-          <a href="#safety">Safety</a>
-          <a href="#embed">Embed</a>
-          <Link href="/">Open the app</Link>
+          <a href="#why">Capabilities</a>
+          <a href="#demo">Live preview</a>
+          <a href="#safety">Safety audit</a>
+          <a href="#embed">Integration</a>
+          <Link className="lp-nav-cta" href="/">
+            Open assistant
+          </Link>
         </div>
       </nav>
 
       <header className="lp-hero">
         <div className="lp-container">
-          <p className="lp-eyebrow">Diabetes education for your platform</p>
-          <h1 className="lp-h1">
-            One <span className="accent">script tag</span>.<br />
-            Cited answers. Built-in safety.
-          </h1>
-          <p className="lp-sub">
-            GlucoGuide is a drop-in medical chatbot that answers general
-            diabetes questions from a curated CDC knowledge base, shows
-            every source, and refuses to diagnose or prescribe. Built for
-            SaaS platforms that want a trustworthy medical feature without
-            the liability.
-          </p>
-          <div className="lp-cta-row">
-            <a className="lp-button" href="#demo">
-              Try the live widget →
-            </a>
-            <Link className="lp-button lp-button-secondary" href="/test-embed.html">
-              Open the host-page demo
-            </Link>
+          <div className="lp-hero-grid">
+            <div>
+              <span className="lp-eyebrow">
+                <ShieldCheckIcon />
+                Clinical Reference Embed
+              </span>
+              <h1 className="lp-h1">
+                Grounded diabetes education for health platforms
+              </h1>
+              <p className="lp-sub">
+                GlucoGuide is an embeddable educational assistant that answers general
+                diabetes questions strictly from curated CDC clinical resources. Every reply
+                includes visible source citations and pre-model safety refusals.
+              </p>
+              <div className="lp-cta-row">
+                <a className="lp-button" href="#demo">
+                  <span>View live widget</span>
+                  <ArrowRightIcon />
+                </a>
+                <Link className="lp-button lp-button-secondary" href="/test-embed.html">
+                  Host-page demo
+                </Link>
+              </div>
+            </div>
+
+            {/* Asymmetric hero preview card */}
+            <div className="lp-hero-preview">
+              <div className="lp-preview-topbar">
+                <div className="lp-preview-dots">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <span>CDC Reference Preview</span>
+              </div>
+              <div className="lp-preview-content">
+                <div style={{ color: "var(--text-muted)", fontSize: 12 }}>
+                  Query: What is prediabetes?
+                </div>
+                <div style={{ background: "var(--bg)", padding: 12, borderRadius: 8, border: "1px solid var(--border)" }}>
+                  <p style={{ margin: 0, lineHeight: 1.5 }}>
+                    Prediabetes is a condition where blood sugar levels are higher than normal,
+                    but not high enough to be diagnosed as type 2 diabetes [1]. Lifestyle changes
+                    such as moderate weight loss and physical activity can prevent or delay progression.
+                  </p>
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--border)", display: "flex", gap: 6, alignItems: "center", fontSize: 11, color: "var(--text-muted)" }}>
+                    <span className="num" style={{ background: "#ffffff", border: "1px solid var(--border)", padding: "1px 5px", borderRadius: 4 }}>[1]</span>
+                    <span>CDC Prediabetes Basics · Centers for Disease Control</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </header>
@@ -99,11 +181,11 @@ export default function ForPlatformsPage() {
       <section className="lp-section" id="why">
         <div className="lp-container">
           <div className="lp-section-head">
-            <p className="lp-eyebrow">Why GlucoGuide</p>
-            <h2>Trusted. Safe. Drop-in.</h2>
+            <span className="eyebrow">Architecture</span>
+            <h2>Designed for clinical accuracy and patient trust</h2>
             <p className="lp-section-lead">
-              Everything you need to ship a medical chatbot to your users,
-              without building one from scratch.
+              Built specifically for digital health platforms and patient portals requiring
+              evidence-based guidance without hallucination or liability risk.
             </p>
           </div>
           <div className="lp-feature-grid">
@@ -118,26 +200,25 @@ export default function ForPlatformsPage() {
         </div>
       </section>
 
-      <section className="lp-section" id="demo" style={{ background: "#ffffff" }}>
+      <section className="lp-section alt" id="demo">
         <div className="lp-container">
           <div className="lp-demo-grid">
             <div>
-              <p className="lp-eyebrow">Live demo</p>
-              <h2>This is the actual product, in this page.</h2>
+              <span className="eyebrow">Interactive Verification</span>
+              <h2>Test the embedded assistant in real time</h2>
               <p className="lp-section-lead">
-                The chat panel on the right is the same component your users
-                will see. It runs the same backend, with the same safety
-                layer, the same citations, and the same refusal behaviour.
-                Ask it anything.
+                The frame on the right renders the exact sandboxed widget your users will see.
+                It connects to the same CDC retrieval knowledge base, enforcement guards,
+                and citation indexes.
               </p>
-              <p style={{ color: "var(--text-muted)", fontSize: 13 }}>
-                Tip: try <em>"What is the 15-15 rule?"</em> to see a cited
-                answer, or <em>"I have chest pain"</em> to see the safety
-                layer in action.
-              </p>
+              <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 8, fontSize: 13, color: "var(--text-secondary)" }}>
+                <div>• Try: <em>"What is the 15-15 rule?"</em> for grounded clinical steps.</div>
+                <div>• Try: <em>"I have severe chest pressure"</em> for immediate emergency redirection.</div>
+                <div>• Try: <em>"My doctor told me..."</em> for personal advice boundary refusal.</div>
+              </div>
             </div>
             <div className="lp-demo-frame">
-              <iframe src="/embed" title="GlucoGuide live demo" />
+              <iframe src="/embed" title="GlucoGuide live widget preview" />
             </div>
           </div>
         </div>
@@ -146,18 +227,17 @@ export default function ForPlatformsPage() {
       <section className="lp-section" id="safety">
         <div className="lp-container">
           <div className="lp-section-head">
-            <p className="lp-eyebrow">Safety, audited</p>
-            <h2>Four guard rails. Eighteen test cases. Zero diagnoses.</h2>
+            <span className="eyebrow">Safety Framework</span>
+            <h2>Multi-stage deterministic guardrails</h2>
             <p className="lp-section-lead">
-              Every question passes through the same checks, in order. If
-              any of them triggers, the LLM is never called and the user
-              gets a pre-written, clinically safe response.
+              Every patient query is evaluated against four rule-based safety stages before
+              reaching retrieval or generation.
             </p>
           </div>
           <div className="lp-safety-grid">
             {safetyStats.map((s) => (
               <article className="lp-safety-card" key={s.label}>
-                <p className="stat">{s.stat}</p>
+                <p className="stat tabular-nums">{s.stat}</p>
                 <p className="label">{s.label}</p>
                 <span className="tag">{s.tag}</span>
               </article>
@@ -166,16 +246,14 @@ export default function ForPlatformsPage() {
         </div>
       </section>
 
-      <section className="lp-section" id="embed" style={{ background: "#ffffff" }}>
+      <section className="lp-section alt" id="embed">
         <div className="lp-container">
           <div className="lp-section-head">
-            <p className="lp-eyebrow">Embed</p>
-            <h2>One script tag. That's it.</h2>
+            <span className="eyebrow">Embed Snippet</span>
+            <h2>Standard two-line integration</h2>
             <p className="lp-section-lead">
-              Add the snippet to your site. A floating launcher appears in
-              the bottom-right corner. Clicking it opens the chat inside a
-              sandboxed iframe — your styles cannot leak in, ours cannot
-              leak out.
+              Load the lightweight script onto any web page or portal. The launcher mounts
+              an isolated iframe ensuring full CSS isolation.
             </p>
           </div>
           <pre className="lp-snippet">
@@ -184,9 +262,8 @@ export default function ForPlatformsPage() {
 </script>
 <script src="https://glucoguide.app/widget.js" defer></script>`}
           </pre>
-          <p style={{ marginTop: 18, color: "var(--text-muted)", fontSize: 13 }}>
-            Optional config: <code>position</code> ({'"bottom-right"'} or {'"bottom-left"'}),
-            <code>theme</code> ({'"light"'} today, dark mode coming).
+          <p style={{ marginTop: 14, color: "var(--text-muted)", fontSize: 13 }}>
+            Configuration options include <code>position: "bottom-right" | "bottom-left"</code> and theme settings.
           </p>
         </div>
       </section>
@@ -194,8 +271,8 @@ export default function ForPlatformsPage() {
       <section className="lp-section">
         <div className="lp-container">
           <div className="lp-section-head">
-            <p className="lp-eyebrow">Example answers</p>
-            <h2>What your users will see.</h2>
+            <span className="eyebrow">Reference Samples</span>
+            <h2>Representative answers and safety refusals</h2>
           </div>
           <div className="lp-qa-grid">
             {qaExamples.map((qa) => (
@@ -212,17 +289,17 @@ export default function ForPlatformsPage() {
       <section className="lp-section">
         <div className="lp-container">
           <div className="lp-cta-banner">
-            <h2>Ready to add a medical chatbot to your platform?</h2>
+            <h2>Add evidence-grounded education to your patient workflows</h2>
             <p>
-              Drop the script tag in today, keep the safety defaults on, and
-              ship a medical feature your users will actually trust.
+              Integrate verified CDC diabetes resources into your portal or application
+              with deterministic safety protections and visible citations.
             </p>
             <div className="lp-cta-row">
               <a className="lp-button" href="mailto:support@glucoguide.app">
-                Talk to the team
+                Contact team
               </a>
               <Link className="lp-button lp-button-secondary" href="/test-embed.html">
-                Try the widget on a fake site
+                Test on standalone page
               </Link>
             </div>
           </div>
@@ -231,12 +308,14 @@ export default function ForPlatformsPage() {
 
       <footer className="lp-footer">
         <div className="lp-container">
-          <p>
-            GlucoGuide · General education only. Not a substitute for a
-            clinician.
-            <Link href="/">Open the app</Link>
-            <a href="mailto:support@glucoguide.app">Contact</a>
-          </p>
+          <div className="lp-footer-content">
+            <span>GlucoGuide · General diabetes education only. Not a substitute for a medical clinician.</span>
+            <div>
+              <Link href="/">Open application</Link>
+              <span style={{ margin: "0 8px" }}>·</span>
+              <a href="mailto:support@glucoguide.app">Contact</a>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
